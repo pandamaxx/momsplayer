@@ -1,13 +1,14 @@
-const shell='mom-shell-2a8a1c437d6a'
+const shell='mom-shell-140cd31ec849'
 const songs='for-mom-music'
-const assets=['./','index.html','style.css','app.js','offline.js','lights.js','app.webmanifest','cosmos.webp','icons/icon-192.png','icons/icon-512.png','icons/eye.svg','fonts/cinzel.ttf','fonts/manrope.ttf','fonts/greatvibes.ttf']
+const assets=['./','index.html','style.css','opening.js','app.js','offline.js','lights.js','app.webmanifest','cosmos.webp','icons/icon-192.png','icons/icon-512.png','icons/eye.svg','icons/starline.svg','fonts/cinzel.ttf','fonts/manrope.ttf','fonts/greatvibes.ttf']
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const store=await caches.open(shell)
   const album=await fetch('album.json',{cache:'reload'})
   if(!album.ok)throw new Error('Album unavailable')
-  const {tracks}=await album.clone().json()
+  const {tracks,opening}=await album.clone().json()
   await store.put('album.json',album)
   const artwork=tracks.flatMap(t=>['.jpg','.bin'].map(ext=>'media/'+t.id+ext+'?v='+t.rev))
+  if(opening?.photo)artwork.push(opening.photo)
   await store.addAll(assets.concat(artwork).map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})))
   await self.skipWaiting()
 })()))

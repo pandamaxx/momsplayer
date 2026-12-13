@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-175 -30 350 60" fill="#ffdea2">
+ <defs>
+  <linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="10" x2="172"><stop stop-color="#ffdca2"/><stop offset="1" stop-color="#b48051" stop-opacity="0"/></linearGradient>
+  <g id="wing">
+   <path d="M16 0H161M26 0C49 -24 81 20 100 0C108 -8 91 -10 84 -3C69 12 44 16 32 0" stroke="url(#fade)" fill="none" stroke-width="1.1"/>
+   <path d="M18 0l5 -2.5L28 0l-5 2.5zM128 0l5 -2.5 5 2.5-5 2.5z"/>
+   <circle cx="41" cy="-13" r="1.25"/><circle cx="112" cy="-4" r="1.6"/><circle cx="160" r="1"/>
+  </g>
+ </defs>
+ <use xlink:href="#wing"/><use xlink:href="#wing" transform="scale(-1 1)"/>
+ <circle r="11" stroke="#d7a96e" stroke-width=".8" fill="none"/>
+ <path d="M0-23Q1-1 15 0Q1 1 0 23Q-1 1-15 0Q-1-1 0-23"/>
+</svg>

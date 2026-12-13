@@ -4,6 +4,10 @@
 
 The source is here. The personal recordings, covers, track metadata and dedication stay in the owner's separate album package. No music or personal notes are sent to GitHub by the setup tool.
 
+## Opening
+
+A four-second full-screen note plays on launch. Tap the winged eye three times and choose **Replay opening** to see it again. The pen follows real curves, with a still version for people who prefer reduced motion. The four lines come from `opening.lines` in `dist/album.json`. The pen alphabet is specific to this message. Other characters fall back to a still note. The optional `opening.photo` field points to `media/opening.jpg`, `media/opening.png` or `media/opening.webp`. Both the photo and handwriting are included in the offline cache.
+
 ## Visualizer
 
 Tap **Visualizer** to choose a light effect. **shoop- ShOOP!** pulses with the bass, **Tay-hey-huh-wanna-chay-no** weaves two trails through the cover, and **Midnight Bloom** opens rotating petals to the beat. Waves, Starlight and Off are also available. Reopen Visualizer to adjust intensity. The player remembers your choice, with effects off by default when the device requests reduced motion.
@@ -17,6 +21,7 @@ python tools/restore_album.py /path/to/For-Mom.zip
 python tools/version.py
 node tests/offline.mjs
 node tests/visualizers.mjs
+node tests/opening.mjs
 python -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 

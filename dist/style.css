@@ -189,3 +189,56 @@ progress{width:100%;margin-top:18px;accent-color:#e5b3fe}
 h1{overflow-wrap:anywhere}
 
 #note p{white-space:pre-line}
+
+/* Keep the portrait and ink separate so the photo stays still as the pen moves. */
+#opening{
+ position:fixed;inset:0;z-index:10;isolation:isolate;overflow:hidden;
+ height:100vh;height:100dvh;background:#100819 url(cosmos.webp) center/cover;
+ user-select:none;touch-action:none
+}
+#opening img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;z-index:-2}
+#opening::before{
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:linear-gradient(180deg,#10072018,transparent 22%,transparent 42%,#160c224d 51%,#13091fc4 65%,#0c0618ef 96%)
+}
+.letter{
+ position:absolute;width:min(97vw,60dvh);left:50%;bottom:calc(6dvh + env(safe-area-inset-bottom,0px));
+ transform:translateX(-50%);aspect-ratio:600/432
+}
+.letter canvas{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 2px #160817) drop-shadow(0 0 8px #ffbf6254)}
+.letter p{position:absolute;inset:0;white-space:pre-line;text-align:center;font:400 min(9vw,5.75dvh)/1.26 Vibes,serif;margin:0;color:#fff0cd}
+.letter i{
+ position:absolute;width:14px;height:14px;transform:translate(-50%,-50%);border-radius:50%;
+ background:radial-gradient(closest-side,#fff 15%,#ffdf8c9c 45%,transparent);
+ box-shadow:0 0 14px 3px #ffce7077
+}
+.letter i::after,.letter i::before{content:"";position:absolute;left:6px;top:-3px;width:2px;height:20px;border-radius:50%;background:#fff8de}
+.letter i::after{transform:rotate(90deg) scaleY(.7)}
+#note .pill{display:flex;margin:20px auto 0}
+@media(min-aspect-ratio:4/5){
+ #opening{--spread:min(100vw,205dvh)}
+ #opening img{
+  width:calc(var(--spread)*.55);left:calc(50% - var(--spread)*.525);object-position:50% 19%;
+  mask-image:linear-gradient(90deg,transparent,#000 14%,#000 72%,transparent 99%)
+ }
+ #opening::before{background:linear-gradient(90deg,transparent 36%,#100819ad 61%,#10081933),linear-gradient(0deg,#0c0618bb,transparent 38%)}
+ .letter{
+  width:min(calc(var(--spread)*.50),106dvh);left:calc(50% + var(--spread)*.225);top:50%;bottom:auto;
+  transform:translate(-50%,-50%)
+ }
+ .letter p{font-size:min(4.6vw,9dvh)}
+}
+#opening.no-photo .letter{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%)}
+#opening.no-photo::before{
+ background:radial-gradient(ellipse at 50% 49%,#55255980 0%,#230d3544 39%,#090514bb 83%),
+ linear-gradient(175deg,#360e5b3d,transparent 33%,#68395b18 65%,transparent)
+}
+.no-photo .letter::before,.no-photo .letter::after{
+ content:"";width:58%;height:15%;left:21%;position:absolute;bottom:105%;
+ background:url(icons/starline.svg) center/contain no-repeat;filter:drop-shadow(0 0 8px #ebaa5077)
+}
+.no-photo .letter::after{top:105%;bottom:auto;transform:rotate(180deg)}
+@media(min-aspect-ratio:4/5){
+ #opening.no-photo .letter{width:min(83vw,94dvh)}
+ #opening.no-photo .letter p{font-size:min(7vw,8.5dvh)}
+}

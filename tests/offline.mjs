@@ -53,6 +53,12 @@ for(const t of data.tracks){
 online=false
 assert((await (await use('?open=1',{mode:'navigate'})).text()).includes('id="play"'))
 assert((await use('app.webmanifest')).ok)
+assert((await use('opening.js')).ok)
+if(data.opening?.photo){
+ const saved=Buffer.from(await (await use(data.opening.photo)).arrayBuffer())
+ assert.deepEqual(saved,await readFile(new URL(data.opening.photo,root)))
+ console.log('Verified the complete opening photo offline.')
+}
 for(const t of data.tracks){
  const path='media/'+t.id,mp3=path+'.mp3?v='+t.rev
  const bytes=Buffer.from(await (await use(mp3)).arrayBuffer())

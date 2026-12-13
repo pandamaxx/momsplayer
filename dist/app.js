@@ -1,3 +1,4 @@
+import {startOpening} from './opening.js'
 import {createLights,surprise} from './lights.js'
 import {offline} from './offline.js'
 const $=id=>document.getElementById(id)
@@ -26,12 +27,14 @@ try{saved=JSON.parse(localStorage.getItem('mom-player')||'{}')}catch{}
 let album
 try{album=await fetch('album.json').then(r=>r.json())}
 catch(e){
+  $('opening').hidden=true
   $('title').textContent='Album not installed'
   $('artist').textContent='See the project README to load your music.'
   throw e
 }
 $('artist').textContent=album.artist
 if(album.note)$('note').querySelector('p').textContent=album.note
+startOpening(album.opening,compactMotion)
 const songs=album.tracks,lights=createLights(audio,album)
 let idx=Math.max(0,songs.findIndex(t=>t.id===saved.id)),order=[],pointer=0,mode=saved.repeat||0,shuffle=!!saved.shuffle
 let config={mode:compactMotion.matches?'off':saved.fx||'live',level:saved.level||.8,golden:!!saved.golden,unlocked:!!saved.unlocked}
@@ -188,6 +191,7 @@ $('stage').addEventListener('click',e=>{
 })
 document.onfullscreenchange=()=>{if(!document.fullscreenElement)movie(false)}
 document.addEventListener('keydown',e=>{
+  if($('stage').inert)return
   if(e.key==='Escape'&&document.body.classList.contains('movie'))movie(false)
   if(document.querySelector('dialog[open]')||e.target.closest('button,input'))return
   if(e.code==='Space'){e.preventDefault();toggle()}

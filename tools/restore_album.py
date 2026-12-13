@@ -33,6 +33,11 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     note.feed(read('dist/index.html').decode('utf8'))
     album['note'] = note.text.strip()
     media = {}
+    photo = album.get('opening', {}).get('photo')
+    if photo:
+        if not re.fullmatch(r'media/opening\.(?:jpg|png|webp)', photo):
+            sys.exit('Invalid opening photo path.')
+        media[Path(photo).name] = read('dist/' + photo)
     for song in album['tracks']:
         key = song['id']
         if not re.fullmatch('[a-z0-9-]+', key):
