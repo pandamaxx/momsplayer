@@ -236,6 +236,223 @@ function coverLights(c,s,t,col,data,scene,amount,mode) {
   }
   c.restore()
 }
+// Sample a trailing envelope for the new modes. Every sample comes from the
+// playhead, so a paused frame or a seek produces the same afterglow.
+function envelope(points,index,stride,signal){
+  const result=signal.slice()
+  if(!points)return result
+  for(let k=1;k<=10&&index>=k;k++){
+    const base=(index-k)*stride
+    for(let band=0;band<result.length;band++){
+      const decay=band===3?.12:.087
+      result[band]=max(result[band],points[base+band]/255*(1-k*decay))
+    }
+  }
+  return result
+}
+function shine(c,width,hue,alpha){
+  c.strokeStyle=hue
+  for(const [scale,strength] of [[8,.048],[3,.15],[1,.9]]){
+    c.lineWidth=width*scale;c.globalAlpha=min(1,strength*alpha);c.stroke()
+  }
+}
+// Two spectrum wheels fire staggered pulses from the sides of the artwork.
+function shoop(c,{side:s,W,x},t,col,level,data,front,gold){
+  const [bass,mid,top,kick]=data
+  const a=gold?col[1]:'#ff388c',b=gold?col[3]:'#58deff'
+  const margin=max(0,min(x,W-x)-s/2)
+  const wide=margin>s*.26
+  const r=front?s*(wide?.152:.132):wide?min(s*.4,margin*.38):s*.26
+  const rnd=random(402)
+  for(const sign of [-1,1]){
+    c.save()
+    c.scale(sign,1)
+    const offset=front?s*(wide?.053:-.115):wide?margin*.48:.04*s
+    c.translate(s*.5+offset,s*(front?.12:.04))
+    const core=r*(.63+.24*bass+.09*kick)
+    const steps=front?92:144
+    const hue=sign===1?b:a,other=sign===1?a:b
+    bloom(c,0,0,r*1.85,hue,.28*level)
+    const wheel=c.createLinearGradient(0,-r,0,r)
+    wheel.addColorStop(0,hue);wheel.addColorStop(.55,gold?col[2]:'#b03cff');wheel.addColorStop(1,other)
+    for(let i=0;i<steps;i++){
+      const u=i/steps,theta=u*TAU+t*.15
+      const freq=Math.floor(23*abs(sin(u*TAU)))
+      const power=data[4+freq]
+      const h=r*(.046+(.65*power+.14*kick)*(.7+.3*sin(i*1.91+t*1.23)))
+      c.beginPath()
+      c.moveTo(core*cos(theta),core*sin(theta))
+      c.lineTo((core+h)*cos(theta),(core+h)*sin(theta))
+      c.lineWidth=max(1,r*.022);c.strokeStyle=wheel;c.globalAlpha=level*(.43+power*.52);c.stroke()
+      if(i%4===0){
+        const tip=core+h+r*.055
+        c.fillStyle=col[3];c.fillRect(tip*cos(theta),tip*sin(theta),max(1,r*.014),max(1,r*.014))
+      }
+    }
+    for(let j=0;j<3;j++){
+      const phase=(t*.77+j/3+(sign+1)*.085)%1
+      const radius=core+r*phase*(.66+.66*kick)
+      arc(c,0,0,radius,wheel,(1-phase)*(.38+mid*.47)*level,max(.7,r*.013))
+      const angle=TAU*phase*.6+2.2+j*2
+      star(c,cos(angle)*radius,sin(angle)*radius,r*(.041+top*.09),other,level*(1-phase))
+    }
+    // Thread a vibrating ring through the spectrum's base.
+    for(let j=0;j<3;j++){
+      c.beginPath()
+      for(let i=0;i<=116;i++){
+        const theta=i*TAU/116
+        const radius=core-r*(.062*j+.013)+r*(.02+.046*mid)*sin(9*theta-t*3+j*1.79)
+        c.lineTo(cos(theta)*radius,sin(theta)*radius)
+      }
+      shine(c,max(.7,r*(j?.009:.014)),j?wheel:'#ffeafe',level*(j?.66:.94))
+    }
+    for(let i=0;i<(front?32:94);i++){
+      const u=(t*(.27+.15*rnd())+rnd())%1
+      const theta=rnd()*TAU+t*.016
+      const radius=core+r*u*(.87+kick*.67)
+      const trail=r*(.014+kick*.102)*rnd()
+      c.beginPath();c.moveTo(radius*cos(theta),radius*sin(theta));c.lineTo((radius+trail)*cos(theta),(radius+trail)*sin(theta))
+      c.strokeStyle=i%2?hue:other;c.globalAlpha=(1-u)*level;c.lineWidth=.7+rnd()*1.3;c.stroke()
+    }
+    if(!front||!wide){
+      for(let i=0;i<5;i++){
+        const theta=t*.55+i*TAU/5
+        arc(c,0,0,core*.64,hue,.9*level,r*.02,theta,theta+.75)
+      }
+      star(c,0,0,r*(.13+.34*kick),col[3],level*.95)
+      bloom(c,0,0,r*.69,other,level*(.24+.46*bass))
+    }
+    c.restore()
+  }
+}
+// Project a double helix with color, thickness and brightness varying in depth.
+// Both layers use the same horizontal coordinate to continue across the cover.
+function tay(c,{W,side:s,x},t,col,level,data,front,gold){
+  const [bass,mid,treble,kick]=data
+  const hueA=gold?col[1]:'#47fff3',hueB=gold?col[3]:'#d08aff'
+  const start=front?-.5*s:-x,end=front?.5*s:W-x
+  const unit=Math.min(W*.42,s)
+  const speed=t*2.15
+  const sample=(px,spin)=>{
+    const v=px/unit
+    const outside=max(0,abs(px)/s-.4)
+    const ease=1-exp(-outside*6)
+    const phase=v*TAU*1.64-speed+spin+.5*sin(v*5+t*.76)
+    const freq=data[4+Math.floor(23*abs(sin(v*2.85)))]
+    const radius=s*(.034+.017*bass+.02*freq+ease*(.07+.082*mid+.036*kick))
+    const line=s*((.194-.105*ease)+(.036+.061*ease)*sin(v*6+t*.74)+.022*sin(v*11-speed*.4))
+    return [line+cos(phase)*radius,sin(phase),freq]
+  }
+  const count=Math.ceil((end-start)/max(3,unit/108))
+  const rungs=c.createLinearGradient(-s*.59,0,s*.59,0)
+  rungs.addColorStop(0,hueA);rungs.addColorStop(.5,col[3]);rungs.addColorStop(1,hueB)
+  for(let i=0;i<count;i+=2){
+    const px=start+i*(end-start)/count
+    const [y,d,p]=sample(px,0),[yy]=sample(px,Math.PI)
+    c.beginPath();c.moveTo(px,y);c.lineTo(px,yy)
+    c.lineWidth=.7+1.1*p;c.strokeStyle=rungs;c.globalAlpha=level*(.14+.26*p);c.stroke()
+    const dot=(1.1+p*1.6)*(1+d*.3)
+    c.fillStyle=col[3];c.globalAlpha=.85*level;c.fillRect(px-dot/2,y-dot/2,dot,dot)
+  }
+  for(let j=0;j<2;j++){
+    const tone=j?hueB:hueA
+    const spin=Math.PI*j
+    for(let k=-2;k<=2;k++){
+      c.beginPath()
+      for(let i=0;i<=count;i++){
+        const px=start+(end-start)*i/count
+        const [y]=sample(px,spin+k*.102)
+        c.lineTo(px,y)
+      }
+      if(k===0)shine(c,max(1.15,s*.004),tone,level)
+      else{c.lineWidth=.72;c.strokeStyle=tone;c.globalAlpha=.31*level;c.stroke()}
+    }
+    const gap=unit*.37
+    for(let i=-9;i<=9;i++){
+      const px=(i+(t*.68+j*.36)%1)*gap
+      if(px<start||px>end)continue
+      const [y,z,f]=sample(px,spin)
+      const light=(.66+.34*z)*level
+      bloom(c,px,y,s*(.031+.058*f),tone,light*(.7+.3*kick))
+      star(c,px,y,s*(.009+.02*treble+.014*kick),col[3],light)
+      for(let k=1;k<11;k++){
+        const tx=px-k*unit*.004, [ty]=sample(tx,spin)
+        c.fillStyle=tone;c.globalAlpha=light*(1-k/11);c.fillRect(tx,ty,2.2,2.2)
+      }
+    }
+  }
+}
+// Petals rotate at three rates. Each one listens to a different frequency band.
+function petals(c,x,y,r,t,col,level,data,front,gold){
+  const [bass,mid,high,kick]=data
+  const pink=gold?col[2]:'#ee549e',violet=gold?col[0]:'#a768ff',amber=gold?col[3]:'#ffc554'
+  c.save();c.translate(x,y)
+  bloom(c,0,0,r*1.28,violet,level*(.13+.15*mid))
+  for(let ring=0;ring<3;ring++){
+    const count=[18,12,8][ring],size=r*[1,.78,.51][ring]
+    const hue=[violet,pink,amber][ring]
+    c.save();c.rotate(t*[.097,-.155,.214][ring]+ring*.27)
+    const fill=c.createLinearGradient(0,0,0,-size)
+    fill.addColorStop(0,hue+'00');fill.addColorStop(.54,hue+'40');fill.addColorStop(1,hue+'04')
+    for(let i=0;i<count;i++){
+      const f=data[4+((i*5+ring*3)%24)]
+      const length=size*(.73+.16*bass+.27*f+.085*kick)
+      const spread=length*(.18+.079*mid+ring*.045)
+      const bend=spread*.6*sin(t*.8+ring+i*TAU/count)
+      c.rotate(TAU/count)
+      c.beginPath()
+      c.moveTo(0,-.065*r)
+      c.bezierCurveTo(-spread,-length*.32,bend-spread,-length*.65,bend,-length)
+      c.bezierCurveTo(bend+spread,-length*.65,spread,-length*.32,0,-.065*r)
+      c.globalAlpha=level*.62;c.fillStyle=fill;c.fill()
+      shine(c,max(.62,r*.005),hue,level*(.51+.42*f))
+      c.beginPath();c.moveTo(0,-.13*r);c.quadraticCurveTo(bend*.5+spread*.84,-length*.5,bend,-length)
+      c.lineWidth=max(.5,r*.003);c.globalAlpha=.53*level;c.strokeStyle=col[3];c.stroke()
+      if(!front||i%2===0)star(c,bend,-length,r*(.01+.023*f+.025*kick),col[3],level*(.57+high*.43))
+    }
+    c.restore()
+  }
+  bloom(c,0,0,r*.26,amber,level*.85)
+  star(c,0,0,r*(.106+kick*.119),col[3],level)
+  c.restore()
+}
+function midnight(c,{side:s,x,W},t,col,level,data,front,gold){
+  const [bass,mid,high,kick]=data
+  const rnd=random(987)
+  for(let dir of [-1,1]){
+    c.save();c.scale(dir,1)
+    const r=front?s*.19:s*.56
+    const ox=s*(front?.452:.55),oy=s*(front?.203:.15)
+    petals(c,ox,oy,r,t,col,level,data,front,gold)
+    for(let i=0;i<(front?30:100);i++){
+      const progress=(rnd()+t*(.045+.07*rnd()))%1
+      const angle=rnd()*TAU+sin(t*.47+i)*.26
+      const radius=r*(.32+progress*(1.3+kick*.19))
+      const px=ox+radius*cos(angle),py=oy+radius*sin(angle)-progress*r*.46
+      const sx=(.02+rnd()**4*.032)*r*(.67+high*.68)
+      if(px>max(W-x,x)||px<0)continue
+      c.save();c.translate(px,py);c.rotate(angle+t*.8+i)
+      c.globalAlpha=level*(1-progress)*(.48+.45*mid)
+      c.fillStyle=i%2?col[2]:col[1]
+      c.beginPath();c.ellipse(0,0,sx*(.13+abs(sin(i+t))*.26),sx,0,0,TAU);c.fill()
+      c.restore()
+    }
+    c.restore()
+  }
+}
+const shows={shoop,tay,bloom:midnight}
+function playShow(board,art,geo,time,col,config,data){
+  const {x,y,side:s}=geo
+  for(const front of [false,true]){
+    const c=front?art:board
+    c.save()
+    c.translate(front?s/2:x,front?s/2:y)
+    c.globalCompositeOperation='lighter';c.lineCap='round'
+    shows[config.mode](c,geo,time,col,config.level*(front?.82:1),data,front,config.golden)
+    c.restore()
+  }
+}
+
 export function createLights(audio,album){
   let base=document.createElement('canvas'),scene,points,take=0,config,board,art,geo,prev=-1
   const c=el('universe'),v=el('veil'),f=el('frame'),host=el('stage')
@@ -243,7 +460,10 @@ export function createLights(audio,album){
   const active=()=>colors[config.golden?'golden':scene]||colors.eclipse
   function layout(){
     if(!config)return
-    const W=host.clientWidth,H=host.clientHeight,side=f.offsetWidth,x=f.offsetLeft+side/2,y=f.offsetTop+side/2
+    const W=host.clientWidth,H=host.clientHeight,side=f.offsetWidth
+    const frame=f.getBoundingClientRect(),bounds=host.getBoundingClientRect()
+    const x=frame.left-bounds.left+side/2,y=frame.top-bounds.top+side/2
+    if(!side||!W||!H)return
     geo={W,H,side,x,y}
     board=size(c,W,H);art=size(v,side,side)
     mist(size(base,W,H),W,H,x,y,side,active())
@@ -259,8 +479,11 @@ export function createLights(audio,album){
     }):zero
     const {W,H,side}=geo, col=active(),t=time*.77
     board.clearRect(0,0,W,H);board.drawImage(base,0,0,W,H)
-    if(config.mode!=='off')waves(board,geo,t,col,config.level,config.mode,signal,!audio.paused)
-    coverLights(art,side,t,col,signal,scene,config.level,config.mode)
+    const show=Object.hasOwn(shows,config.mode)
+    const data=show?envelope(points,step,album.stride,signal):signal
+    if(!show&&config.mode!=='off')waves(board,geo,t,col,config.level,config.mode,data,!audio.paused)
+    coverLights(art,side,t,col,data,scene,config.level,config.mode)
+    if(show)playShow(board,art,geo,time,col,config,data)
   }
   let raf=0
   function loop(now){
@@ -273,7 +496,8 @@ export function createLights(audio,album){
   audio.addEventListener('playing',restart)
   for(const e of ['seeked','pause','loadedmetadata'])audio.addEventListener(e,draw)
   document.addEventListener('visibilitychange',restart)
-  new ResizeObserver(layout).observe(host);new ResizeObserver(layout).observe(f)
+  const observer=new ResizeObserver(layout)
+  for(const node of [host,f,document.querySelector('header'),el('deck')])observer.observe(node)
   document.fonts.ready.then(layout)
   return {
     layout,

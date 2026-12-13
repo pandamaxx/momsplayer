@@ -4,6 +4,10 @@
 
 The source is here. The personal recordings, covers, track metadata and dedication stay in the owner's separate album package. No music or personal notes are sent to GitHub by the setup tool.
 
+## Visualizer
+
+Tap **Visualizer** to choose a light effect. **shoop- ShOOP!** pulses with the bass, **Tay-hey-huh-wanna-chay-no** weaves two trails through the cover, and **Midnight Bloom** opens rotating petals to the beat. Waves, Starlight and Off are also available. Reopen Visualizer to adjust intensity. The player remembers your choice, with effects off by default when the device requests reduced motion.
+
 ## Open the player with your private album
 
 From the root of this project, run these commands with Python 3 and Node 22 or newer. Replace the example path with your local copy of the album ZIP.
@@ -12,6 +16,7 @@ From the root of this project, run these commands with Python 3 and Node 22 or n
 python tools/restore_album.py /path/to/For-Mom.zip
 python tools/version.py
 node tests/offline.mjs
+node tests/visualizers.mjs
 python -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 

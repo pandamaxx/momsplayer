@@ -151,7 +151,7 @@ function apply(){
   $('gold').hidden=!config.unlocked;mark($('gold'),config.golden)
   lights.update(config);persist()
 }
-document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{config.mode=b.dataset.fx;apply()})
+document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{config.mode=b.dataset.fx;apply();$('settings').close()})
 $('level').oninput=()=>{config.level=+$('level').value;apply()}
 compactMotion.onchange=()=>{if(compactMotion.matches){config.mode='off';apply()}}
 function golden(){

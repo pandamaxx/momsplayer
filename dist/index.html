@@ -33,17 +33,19 @@
  <div id="sky"></div>
  <canvas id="universe" aria-hidden="true"></canvas>
  <header>
+  <button id="list" class="pill" aria-label="Tracklist" title="Tracklist"><svg><use href="#i-track"/></svg><span>Tracklist</span></button>
   <button id="brand" aria-label="For Mom, the winged eye"><img src="icons/eye.svg" alt="" draggable="false"><span>For Mom</span></button>
   <nav aria-label="Album">
-   <button id="list" class="pill"><svg><use href="#i-track"/></svg>Tracklist</button>
    <button id="save" title="Save offline and install" aria-label="Save offline and install"><svg><use href="#i-save"/></svg></button>
    <button id="expand" title="Cinematic view" aria-label="Cinematic view"><svg><use href="#i-expand"/></svg></button>
   </nav>
  </header>
  <main>
-  <div id="frame">
-   <img id="cover" alt="" draggable="false">
-   <canvas id="veil" aria-hidden="true"></canvas>
+  <div id="art-space">
+   <div id="frame">
+    <img id="cover" alt="" draggable="false">
+    <canvas id="veil" aria-hidden="true"></canvas>
+   </div>
   </div>
   <section id="deck" aria-label="Player">
    <div id="titleRow">
@@ -82,8 +84,13 @@
 <dialog id="settings" aria-labelledby="visTitle">
  <button class="close" aria-label="Close visualizer"><svg><use href="#i-close"/></svg></button>
  <h2 id="visTitle">Visualizer</h2>
- <p>Choose how the light moves with the music.</p>
- <div class="options"><button data-fx="live">Waves</button><button data-fx="stars">Starlight</button><button data-fx="off">Off</button></div>
+ <p>Tap a light effect to see it on the cover.</p>
+ <div class="options" role="group" aria-label="Light effects">
+  <button data-fx="live">Waves</button><button data-fx="stars">Starlight</button><button data-fx="off">Off</button>
+  <button class="feature" data-fx="shoop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4m4-8v12m4-16v20m4-15v10m4-13v16m4-12v8"/></svg>shoop- ShOOP!</button>
+  <button class="feature" data-fx="tay"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="12" ry="4" transform="rotate(37 12 12)"/><ellipse cx="12" cy="12" rx="12" ry="4" transform="rotate(-37 12 12)"/><circle cx="12" cy="12" r="1"/></svg>Tay-hey-huh-wanna-chay-no</button>
+  <button class="feature" data-fx="bloom"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="4" ry="11"/><ellipse cx="12" cy="12" rx="4" ry="11" transform="rotate(-60 12 12)"/><ellipse cx="12" cy="12" rx="4" ry="11" transform="rotate(60 12 12)"/></svg>Midnight Bloom</button>
+ </div>
  <label for="level">Intensity</label><input type="range" id="level" min=".1" max="1" step=".05" value=".8">
  <button id="gold" class="secondary" hidden>Golden Serpent</button>
  <button id="cinema" class="secondary"><svg><use href="#i-expand"/></svg>Cinematic view</button>
