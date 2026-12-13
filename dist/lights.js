@@ -4,6 +4,7 @@ const el=id=>document.getElementById(id)
 const colors={
   eclipse:['#a237ff','#ed90ff','#fa9a41','#ffe497'],
   serpent:['#952cff','#ff4fec','#fda947','#ffecbe'],
+  constellation:['#902dc8','#ed7ad7','#ef942c','#ffedab'],
   threshold:['#5344ff','#63cbff','#8cdfff','#ffe9a0'],
   star:['#9637d5','#f884c2','#ff992b','#fff3a8'],
   cards:['#c00b42','#ff4694','#f58c35','#ffddaa'],
@@ -148,6 +149,17 @@ function coverLights(c,s,t,col,data,scene,amount,mode) {
     arc(c,.643,.176,.035+lo*.03,col[3],(.15+hit*.4)*amount,.0016)
     glint(.85,.255,col[0],.12+.55*mid)
     glint(.41,.57,col[1],.1+hit*.6)
+  }else if(scene==='constellation'){
+    // Glints sit on the cover's compass rose, embroidered stars and winged eye.
+    glint(.187,.154,col[2],.18+.59*lo)
+    glint(.601,.326,col[1],.12+.4*mid)
+    bloom(c,.458,.662,.026+.047*lo,col[0],amount*(.14+.38*lo))
+    const stars=[[.083,.073],[.259,.041],[.554,.045],[.302,.417],[.895,.533],
+      [.901,.587],[.721,.61],[.605,.634],[.125,.646],[.11,.889],[.895,.891]]
+    stars.forEach(([x,y],i)=>{
+      const power=.5*data[4+i*2]+.5*hit
+      star(c,x,y,.004+power*.022,i%2?col[1]:col[3],amount*(.12+power*.86))
+    })
   }else if(scene==='threshold'){
     bloom(c,.53,.82,.15+lo*.25,col[1],(.18+.5*lo)*amount)
     let gr=c.createLinearGradient(.55,.73,.55,1)

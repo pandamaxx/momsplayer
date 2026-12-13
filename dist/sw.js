@@ -1,4 +1,4 @@
-const shell='mom-shell-d8dbeb80a3bf'
+const shell='mom-shell-acb5de75fbf8'
 const songs='for-mom-music'
 const assets=['./','index.html','style.css','app.js','offline.js','lights.js','app.webmanifest','cosmos.webp','icons/icon-192.png','icons/icon-512.png','icons/eye.svg','fonts/cinzel.ttf','fonts/manrope.ttf','fonts/greatvibes.ttf']
 self.addEventListener('install',event=>event.waitUntil((async()=>{

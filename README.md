@@ -27,7 +27,7 @@ Create a directory named `dist/media`, put your own MP3 files there and create `
 ]
 ```
 
-For separate artwork, supply a matching JPEG in the same folder and add `"customArt":true` to the entry. The available scenes are `eclipse`, `serpent`, `threshold`, `star` and `cards`.
+For separate artwork, supply a matching JPEG in the same folder and add `"customArt":true` to the entry. The available scenes are `eclipse`, `serpent`, `threshold`, `constellation`, `star` and `cards`.
 
 Install NumPy and FFmpeg. Run `python tools/prepare.py` to extract the covers and 30 Hz cue data. Set the artist and optional note in `dist/album.json`, then run the version, test and preview commands above. The test checks artwork, track order, cue alignment and offline byte-range requests.
 
